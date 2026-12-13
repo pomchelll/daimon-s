@@ -30,11 +30,11 @@ export type Work = {
 
 export const WORKS: Work[] = []
 
-/** タイルやチップに出すラベルと色 */
+/** カードや詳細に出すラベル */
 export function workStyle(w: Pick<Work, 'section' | 'kind'>) {
-  if (w.section === 'projects') return { label: 'プロジェクト', color: 'rose' }
-  if (w.kind === 'craft') return { label: 'ものづくり', color: 'yellow' }
-  return { label: 'Webプロダクト', color: 'purple' }
+  if (w.section === 'projects') return { label: 'プロジェクト', en: 'PROJECT' }
+  if (w.kind === 'craft') return { label: 'ものづくり', en: 'CRAFT' }
+  return { label: 'Webプロダクト', en: 'WEB PRODUCT' }
 }
 
 export const worksIn = (section: Work['section']) =>

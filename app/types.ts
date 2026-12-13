@@ -21,13 +21,14 @@ export type Blog = MicroCMSListContent & {
 
 export type BlogSummary = Omit<Blog, 'content'>
 
-/** 棚に並べる1冊（ブログ記事・プロダクト・プロジェクト共通） */
+/** 一覧に並べる1件（ブログ記事・プロダクト・プロジェクト共通） */
 export type ShelfItem = {
   key: string
   href: string
   title: string
+  description?: string
   date: string
+  /** 小見出し（LEARNING / PRODUCTS など） */
   label: string
-  color: string
   image?: string
 }

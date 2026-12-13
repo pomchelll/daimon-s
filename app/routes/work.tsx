@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import { Cover } from '~/components/cover'
-import { HintBar, TopBar } from '~/components/screen'
+import { DitherThumb } from '~/components/dither-thumb'
+import { PageShell } from '~/components/site-chrome'
 import { formatDate } from '~/lib/format'
 import { CACHE_HEADERS, pageMeta } from '~/lib/meta'
 import { findSection } from '~/site'
@@ -15,7 +15,7 @@ export function loader({ params, request }: Route.LoaderArgs) {
   const work = findWork(sectionSlug, params.workId)
   const section = findSection(sectionSlug)
   if (!work || !section) throw new Response('Not Found', { status: 404 })
-  return { work, section: { slug: section.slug, name: section.name } }
+  return { work, section: { slug: section.slug, name: section.name, en: section.en } }
 }
 
 export const meta: Route.MetaFunction = ({ data }) =>
@@ -31,43 +31,45 @@ export const meta: Route.MetaFunction = ({ data }) =>
 
 export default function WorkPage({ loaderData }: Route.ComponentProps) {
   const { work, section } = loaderData
-  const { label, color } = workStyle(work)
+  const { label, en } = workStyle(work)
 
   return (
-    <div className='hs-screen'>
-      <TopBar back={{ to: `/${section.slug}`, label: 'ホーム' }} />
-
-      <main className='mx-auto w-full max-w-6xl flex-1 px-[var(--gutter)] pt-[var(--space-6)] pb-[var(--space-6)]'>
-        <header className='grid items-center gap-[var(--space-5)] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]'>
-          <Cover image={work.image ? { url: work.image } : undefined} color={color} caption={label} raw />
-          <div>
-            <div className='flex flex-wrap gap-[var(--space-2)]'>
-              <Link to={`/${section.slug}`} className='hs-chip' prefetch='intent'>
-                {section.name}
-              </Link>
-              {label !== section.name && <span className='hs-chip'>{label}</span>}
-              <span className='hs-chip'>
-                <time dateTime={work.date}>{formatDate(work.date)}</time>
-              </span>
-            </div>
-            <h1 className='t-display mt-[var(--space-4)] text-[26px] sm:text-[34px]'>{work.title}</h1>
-            {work.description && (
-              <p className='t-body mt-[var(--space-3)] text-[var(--ink-muted)]'>{work.description}</p>
-            )}
+    <PageShell active='/#works'>
+      <article>
+        <header className='detail-head reveal'>
+          <div className='section-index'>
+            <Link to={`/${section.slug}`} prefetch='intent' className='hover:text-[var(--ink)]'>
+              ← {section.en}
+            </Link>{' '}
+            / {en}
+          </div>
+          <h1 className='detail-title'>{work.title}</h1>
+          {work.description && <p className='detail-lead'>{work.description}</p>}
+          <div className='detail-meta'>
+            <time dateTime={work.date}>{formatDate(work.date)}</time>
+            <span>{label}</span>
             {work.url && (
-              <a href={work.url} className='hs-btn hs-btn--primary mt-[var(--space-4)]' target='_blank' rel='noreferrer'>
-                ひらく
+              <a href={work.url} target='_blank' rel='noreferrer' className='text-link'>
+                OPEN ↗
               </a>
             )}
           </div>
         </header>
 
-        {work.body && (
-          <div className='article mt-[var(--space-6)] max-w-[42rem]' dangerouslySetInnerHTML={{ __html: work.body }} />
-        )}
-      </main>
+        <div className='detail-cover reveal'>
+          <div className='work-frame'>
+            {work.image ? (
+              <img src={work.image} alt='' />
+            ) : (
+              <DitherThumb seed={`${work.section}-${work.id}`} className='h-full w-full' />
+            )}
+          </div>
+        </div>
 
-      <HintBar />
-    </div>
+        <div className='detail-body'>
+          {work.body && <div className='article max-w-[42rem]' dangerouslySetInnerHTML={{ __html: work.body }} />}
+        </div>
+      </article>
+    </PageShell>
   )
 }

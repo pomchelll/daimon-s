@@ -8,21 +8,20 @@ const blogToItem = (post: BlogSummary): ShelfItem => ({
   key: `blog-${post.id}`,
   href: `/${post.category.slug}/${post.id}`,
   title: post.title,
+  description: post.description,
   date: post.publishedAt ?? post.createdAt,
-  label: 'ブログ',
-  color: findBlogCategory(post.category.slug)?.color ?? 'blue',
+  label: findBlogCategory(post.category.slug)?.en ?? 'BLOG',
   image: post.eyecatch ? imgUrl(post.eyecatch.url, 800) : undefined,
 })
 
 const workToItem = (w: Work): ShelfItem => {
-  const { label, color } = workStyle(w)
   return {
     key: `${w.section}-${w.id}`,
     href: `/${w.section}/${w.id}`,
     title: w.title,
+    description: w.description,
     date: w.date,
-    label,
-    color,
+    label: workStyle(w).en,
     image: w.image,
   }
 }
@@ -30,7 +29,7 @@ const workToItem = (w: Work): ShelfItem => {
 const time = (iso: string) => Date.parse(iso)
 
 /**
- * microCMS の記事をページ送りで棚に並べる。
+ * microCMS の記事をページ送りで並べる。
  * withWorks のときは、そのページの日付の範囲に入るプロダクト・プロジェクトも混ぜる（ホーム用）。
  */
 export async function loadShelf(env: Env, request: Request, { withWorks = false } = {}) {
@@ -64,7 +63,7 @@ export async function loadShelf(env: Env, request: Request, { withWorks = false 
   }
 }
 
-/** プロダクト作成・プロジェクトの棚（件数が少ないので1ページにまとめる） */
+/** プロダクト作成・プロジェクトの一覧（件数が少ないので1ページにまとめる） */
 export function loadWorksShelf(section: Work['section']) {
   return { items: worksIn(section).map(workToItem), offset: 0, page: 1, prev: undefined, next: undefined }
 }

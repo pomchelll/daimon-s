@@ -1,9 +1,8 @@
 import { Link, redirect } from 'react-router'
-import { Cover } from '~/components/cover'
-import { HintBar, TopBar } from '~/components/screen'
+import { PageShell } from '~/components/site-chrome'
 import { Toc } from '~/components/toc'
 import avatar from '~/image/daimon-avatar.webp'
-import { buildToc, formatDate } from '~/lib/format'
+import { buildToc, formatDate, imgUrl } from '~/lib/format'
 import { CACHE_HEADERS, pageMeta } from '~/lib/meta'
 import { cms } from '~/lib/microcms.server'
 import { SITE, findBlogCategory } from '~/site'
@@ -46,79 +45,75 @@ export default function ArticlePage({ loaderData }: Route.ComponentProps) {
   const revised = formatDate(post.revisedAt)
 
   return (
-    <div className='hs-screen'>
-      <TopBar back={{ to: '/blog', label: 'ホーム' }} />
-
-      <main className='mx-auto w-full max-w-6xl flex-1 px-[var(--gutter)] pt-[var(--space-6)] pb-[var(--space-6)]'>
-        <header className='grid items-center gap-[var(--space-5)] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]'>
-          <Cover image={post.eyecatch} color={cat?.color ?? 'ink'} caption='ブログ' />
-          <div>
-            <div className='flex flex-wrap gap-[var(--space-2)]'>
-              <Link to='/blog' className='hs-chip' prefetch='intent'>
-                ブログ
-              </Link>
-              <span className='hs-chip'>
-                <time dateTime={post.publishedAt}>{published}</time>
+    <PageShell active='/blog'>
+      <article>
+        <header className='detail-head reveal'>
+          <div className='section-index'>
+            <Link to='/blog' prefetch='intent' className='hover:text-[var(--ink)]'>
+              ← BLOG
+            </Link>{' '}
+            / {cat?.en ?? post.category.name}
+          </div>
+          <h1 className='detail-title'>{post.title}</h1>
+          {post.description && <p className='detail-lead'>{post.description}</p>}
+          <div className='detail-meta'>
+            <time dateTime={post.publishedAt}>{published}</time>
+            {revised && revised !== published && (
+              <span>
+                <time dateTime={post.revisedAt}>{revised}</time> 更新
               </span>
-              {revised && revised !== published && (
-                <span className='hs-chip text-[var(--ink-muted)]'>
-                  <time dateTime={post.revisedAt}>{revised}</time> 更新
-                </span>
-              )}
-            </div>
-            <h1 className='t-display mt-[var(--space-4)] text-[26px] sm:text-[34px]'>{post.title}</h1>
-            {post.description && (
-              <p className='t-body mt-[var(--space-3)] text-[var(--ink-muted)]'>{post.description}</p>
             )}
-            {post.tags && post.tags.length > 0 && (
-              <ul className='mt-[var(--space-3)] flex flex-wrap gap-x-3 t-label text-[var(--ink-muted)]'>
-                {post.tags.map((t) => (
-                  <li key={t.id}>#{t.name}</li>
-                ))}
-              </ul>
-            )}
+            {post.tags?.map((t) => <span key={t.id}>#{t.name}</span>)}
           </div>
         </header>
 
-        <div className='mt-[var(--space-6)] grid gap-[var(--space-5)] lg:grid-cols-[minmax(0,42rem)_14rem] lg:justify-between'>
+        {post.eyecatch && (
+          <div className='detail-cover reveal'>
+            <div className='work-frame'>
+              <img
+                src={imgUrl(post.eyecatch.url, 1600)}
+                alt=''
+                width={post.eyecatch.width}
+                height={post.eyecatch.height}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className={`detail-body ${toc.length > 0 ? 'detail-body--toc' : ''}`}>
           <div className='min-w-0'>
             {toc.length > 0 && (
-              <details className='mb-[var(--space-5)] rounded-[var(--radius-tile)] bg-[var(--surface-raised)] px-[var(--space-4)] py-[var(--space-3)] lg:hidden'>
-                <summary className='t-label cursor-pointer'>もくじ</summary>
-                <div className='mt-[var(--space-3)]'>
+              <details className='toc-box lg:hidden'>
+                <summary className='section-index'>CONTENTS — もくじ</summary>
+                <div className='mt-4'>
                   <Toc items={toc} />
                 </div>
               </details>
             )}
             <div className='article' dangerouslySetInnerHTML={{ __html: html }} />
 
-            <aside
-              className='mt-[var(--space-6)] flex flex-wrap items-center gap-[var(--space-3)] rounded-[var(--radius-cover)] bg-[var(--surface-raised)] p-[var(--space-4)]'
-              aria-label='書いた人'
-            >
-              <img src={avatar} alt='' width={56} height={56} className='rounded-full' />
+            <aside className='author-box' aria-label='書いた人'>
+              <img src={avatar} alt='' width={56} height={56} />
               <div className='min-w-0 flex-1'>
-                <p className='t-title'>{SITE.author}</p>
-                <p className='t-label font-medium text-[var(--ink-muted)]'>人間界のエイリアン植物</p>
+                <p className='font-medium'>{SITE.author}</p>
+                <p className='small-mono'>人間界のエイリアン植物</p>
               </div>
-              <Link to='/about' className='hs-btn hs-btn--primary' prefetch='intent'>
-                プロフィール
+              <Link to='/about' className='text-link' prefetch='intent'>
+                PROFILE →
               </Link>
             </aside>
           </div>
 
           {toc.length > 0 && (
             <aside className='hidden lg:block' aria-label='もくじ'>
-              <div className='sticky top-8'>
-                <p className='t-caption mb-[var(--space-3)] text-[var(--ink-muted)]'>もくじ</p>
+              <div className='sticky top-[calc(var(--header-h)+32px)]'>
+                <p className='section-index mb-4'>CONTENTS</p>
                 <Toc items={toc} trackActive />
               </div>
             </aside>
           )}
         </div>
-      </main>
-
-      <HintBar />
-    </div>
+      </article>
+    </PageShell>
   )
 }

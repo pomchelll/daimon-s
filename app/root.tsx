@@ -13,17 +13,9 @@ import {
 
 import type { Route } from './+types/root'
 import './app.css'
-import { HintBar, TopBar } from './components/screen'
+import { PageShell } from './components/site-chrome'
 
-export const links: Route.LinksFunction = () => [
-  { rel: 'icon', href: '/favicon.ico' },
-  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-  { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-  {
-    rel: 'stylesheet',
-    href: 'https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap',
-  },
-]
+export const links: Route.LinksFunction = () => [{ rel: 'icon', href: '/favicon.ico' }]
 
 export function loader({ context }: Route.LoaderArgs) {
   const env = context.cloudflare.env
@@ -47,11 +39,36 @@ export function Layout({ children }: { children: React.ReactNode }) {
     }
   }, [gaId, location.pathname])
 
+  // .reveal をスクロールで浮かび上がらせる（ページ遷移のたびに付け直す）
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>('.reveal:not(.in-view)')
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('in-view'))
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('in-view')
+            io.unobserve(e.target)
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+    )
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [location.pathname, location.search])
+
   return (
-    <html lang='ja'>
+    <html lang='ja' suppressHydrationWarning>
       <head>
         <meta charSet='utf-8' />
-        <meta name='viewport' content='width=device-width, initial-scale=1' />
+        <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover' />
+        <meta name='theme-color' content='#ffffff' />
+        {/* JS が動くときだけ .reveal を隠す（JSなしでも本文が読めるように） */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <Meta />
         <Links />
         {gaId && (
@@ -84,30 +101,26 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   if (import.meta.env.DEV && error instanceof Error) detail = error.message
 
   return (
-    <div className='hs-screen'>
-      <TopBar back={{ to: '/', label: 'ホーム' }} />
-      <main className='mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-[var(--gutter)] py-[var(--space-6)]'>
-        <p className='t-caption text-[var(--ink-muted)]'>{notFound ? '404' : 'ERROR'}</p>
-        <h1 className='t-display mt-[var(--space-2)] text-[26px] sm:text-[34px]'>
-          {notFound ? 'ページが見つかりません' : 'ページをひらけませんでした'}
-        </h1>
-        <p className='t-body mt-[var(--space-3)] text-[var(--ink-muted)]'>
-          {notFound
-            ? 'URLが変わったか、記事が削除されたのかもしれません。'
-            : '時間をおいて、もう一度ひらいてみてください。'}
-        </p>
-        {detail && (
-          <pre className='mt-[var(--space-4)] overflow-x-auto rounded-[var(--radius-tile)] bg-[var(--surface-raised)] p-[var(--space-3)] text-sm'>
-            {detail}
-          </pre>
-        )}
-        <div className='mt-[var(--space-5)]'>
-          <Link to='/' className='hs-btn hs-btn--primary'>
-            ホームへもどる
+    <PageShell>
+      <section className='section section--tight'>
+        <div className='section-inner'>
+          <div className='section-index'>{notFound ? '404 / NOT FOUND' : 'ERROR'}</div>
+          <h1 className='detail-title'>{notFound ? 'ページが見つかりません' : 'ページをひらけませんでした'}</h1>
+          <p className='detail-lead'>
+            {notFound
+              ? 'URLが変わったか、記事が削除されたのかもしれません。'
+              : '時間をおいて、もう一度ひらいてみてください。'}
+          </p>
+          {detail && (
+            <pre className='mt-6 overflow-x-auto border border-[var(--hairline)] bg-[var(--paper-elevated)] p-4 text-sm'>
+              {detail}
+            </pre>
+          )}
+          <Link to='/' className='text-link mt-10 inline-block'>
+            ← BACK TO TOP
           </Link>
         </div>
-      </main>
-      <HintBar />
-    </div>
+      </section>
+    </PageShell>
   )
 }

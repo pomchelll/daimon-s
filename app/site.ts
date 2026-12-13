@@ -9,12 +9,12 @@ export const SITE = {
 
 /**
  * microCMS のカテゴリ（記事URLの /{slug}/{id} に使う）。
- * 表示上はすべて「ブログ」にまとめ、色だけカテゴリごとに変える。
+ * 表示上はすべて「ブログ」にまとめ、カードの小見出しにだけ en を出す。
  */
 export const BLOG_CATEGORIES = [
-  { id: 'n-qv82qvl', slug: 'learning', color: 'blue' },
-  { id: 'ws9xx-twte', slug: 'plants', color: 'green' },
-  { id: 'cgxkplli7x', slug: 'dairy', color: 'orange' },
+  { id: 'n-qv82qvl', slug: 'learning', name: '学び', en: 'LEARNING' },
+  { id: 'ws9xx-twte', slug: 'plants', name: '植物', en: 'PLANTS' },
+  { id: 'cgxkplli7x', slug: 'dairy', name: '日々', en: 'DAILY' },
 ] as const
 
 export const findBlogCategory = (slug: string | undefined) =>
@@ -25,18 +25,21 @@ export const SECTIONS = [
   {
     slug: 'blog',
     name: 'ブログ',
+    en: 'BLOG',
     description: '学んだこと、植物のこと、日々のあれこれ',
     empty: 'まだ記事がありません。microCMS で記事を公開すると、ここに並びます。',
   },
   {
     slug: 'products',
     name: 'プロダクト作成',
+    en: 'PRODUCTS',
     description: 'Webサービスから、手で触れるものづくりまで',
     empty: 'プロダクトを準備中です。',
   },
   {
     slug: 'projects',
     name: 'プロジェクト',
+    en: 'PROJECTS',
     description: '取り組んできたプロジェクト',
     empty: 'プロジェクトを準備中です。',
   },
@@ -47,8 +50,5 @@ export type SectionSlug = (typeof SECTIONS)[number]['slug']
 export const findSection = (slug: string | undefined) =>
   SECTIONS.find((s) => s.slug === slug)
 
-/** 1つの棚に並べる記事数（超えたら「つづき」タイルで次ページへ） */
-export const PER_SHELF = 40
-
-/** 明るい地のタイル（文字は tile-on-light） */
-export const LIGHT_TILES = new Set(['orange', 'yellow', 'sand'])
+/** 1ページに並べる記事数（超えたら次ページへ） */
+export const PER_SHELF = 24

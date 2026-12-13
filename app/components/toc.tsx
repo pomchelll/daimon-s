@@ -28,7 +28,7 @@ export function Toc({ items, trackActive = false }: { items: TocItem[]; trackAct
             href={`#${item.id}`}
             className={`block border-l-2 py-0.5 pl-3 hover:text-[var(--ink)] ${
               active === item.id
-                ? 'border-[var(--ink)] font-bold text-[var(--ink)]'
+                ? 'border-[var(--umber)] text-[var(--ink)]'
                 : 'border-[var(--hairline)] text-[var(--ink-muted)]'
             }`}
           >
