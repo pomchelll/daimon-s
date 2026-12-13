@@ -181,15 +181,34 @@ export function PontaHero() {
     ponta.setState('walk')
     resize()
 
-    // 既定の動画を読み込む。動きを減らす設定なら最初のコマで止める
+    // 既定の動画を再生する。
+    // iPhone の Safari は play() を呼ぶまで動画を読み込まないので、loadeddata を待たずにすぐ再生する。
+    // 動きを減らす設定なら、最初のコマが出たところで止める。
     const video = videoRef.current
+    const tryPlay = () => {
+      if (!video || mediaRef.current?.type !== 'video' || !video.paused) return
+      if (reduce.matches && video.readyState >= 2) return
+      video.play().catch(() => {})
+    }
     const onReady = () => {
       dirty = true
-      if (mediaRef.current?.type === 'video' && !reduce.matches) video?.play().catch(() => {})
+      if (reduce.matches) video?.pause()
     }
+    // 自動再生が止められた端末（省電力モードなど）は、最初の操作で再生をやり直す
+    const onGesture = () => tryPlay()
     if (video) {
+      video.muted = true
+      video.defaultMuted = true
+      video.playsInline = true
+      video.setAttribute('muted', '')
+      video.setAttribute('playsinline', '')
       video.addEventListener('loadeddata', onReady)
+      video.addEventListener('playing', onReady)
       video.src = FILM_SRC
+      tryPlay()
+      window.addEventListener('touchstart', onGesture, { passive: true })
+      window.addEventListener('pointerdown', onGesture)
+      document.addEventListener('visibilitychange', onGesture)
     }
     let backdrop: Float32Array | null = null
 
@@ -246,6 +265,10 @@ export function PontaHero() {
       io.disconnect()
       unsub()
       video?.removeEventListener('loadeddata', onReady)
+      video?.removeEventListener('playing', onReady)
+      window.removeEventListener('touchstart', onGesture)
+      window.removeEventListener('pointerdown', onGesture)
+      document.removeEventListener('visibilitychange', onGesture)
       if (urlRef.current) URL.revokeObjectURL(urlRef.current)
     }
   }, [])
